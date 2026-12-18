@@ -1,0 +1,36 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start runner-local MySQL
+        run: sudo systemctl start mysql
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, mbstring
+          coverage: none
+      - name: Check PHP syntax
+        run: git ls-files -z '*.php' | xargs -0 -n1 php -l
+      - name: Test shopping cart and checkout
+        env:
+          DZ_DB_PASS: root
+        run: |
+          mysql -uroot -proot -e 'CREATE DATABASE drip_zone'
+          mysql -uroot -proot drip_zone < database.sql
+          python3 -m venv .venv
+          .venv/bin/pip install requests
+          php -S 127.0.0.1:8144 &
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8144/ -o /dev/null
+          .venv/bin/python tests/smoke.py http://127.0.0.1:8144/
