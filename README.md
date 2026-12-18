@@ -1,5 +1,7 @@
 # DRIP ZONE
 
+**[Live Demo](https://alaagaidi88.github.io/drip-zone/)** · Choose a size and simulate checkout. Demo data stays in this browser tab.
+
 A streetwear storefront for the Tunisian market. Browse nine T-shirts, choose a size, and place a cash-on-delivery order as a guest or with an account.
 
 **PHP 8.2 · MariaDB · PDO · Vanilla JavaScript · CSS**
